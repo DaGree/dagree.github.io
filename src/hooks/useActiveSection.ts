@@ -1,32 +1,43 @@
 import { useEffect, useState } from 'react';
 
-export function useActiveSection(sectionIds: string[]) {
-  const [activeSection, setActiveSection] = useState('');
+export function useActiveSection() {
+  const [activeSection, setActiveSection] = useState('profile');
 
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.resume-sections > section[id]'));
+    const header = document.querySelector('.resume-header');
+    let frame = 0;
 
-    sectionIds.forEach((id) => {
-      const element = document.getElementById(id);
-      if (!element) return;
+    function update() {
+      const threshold = (header?.getBoundingClientRect().bottom ?? 0) + 32;
+      const lastSection = sections.at(-1);
+      if (lastSection && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        setActiveSection(lastSection.id);
+        return;
+      }
 
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveSection(id);
-          }
-        },
-        { threshold: 0.3, rootMargin: '-80px 0px -60% 0px' }
-      );
+      let active = sections[0]?.id ?? 'profile';
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > threshold) break;
+        active = section.id;
+      }
+      setActiveSection(active);
+    }
 
-      observer.observe(element);
-      observers.push(observer);
-    });
+    function scheduleUpdate() {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(update);
+    }
 
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
     return () => {
-      observers.forEach((o) => o.disconnect());
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
-  }, [sectionIds]);
+  }, []);
 
   return activeSection;
 }

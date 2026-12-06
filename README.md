@@ -1,4 +1,18 @@
-# React + TypeScript + Vite
+# Сайт-резюме Даниила Иванова
+
+Локальная сборка и просмотр:
+
+```sh
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4179
+```
+
+Русская версия находится на `/`, английская — на `/en/`. Сборка создаёт
+статический HTML обеих страниц в `dist`. Для разработки можно использовать
+`npm run dev`.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

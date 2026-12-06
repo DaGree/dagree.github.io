@@ -1,3 +1,6 @@
+import type { MouseEvent } from 'react';
+import { localize } from './data/locale';
+import type { Locale } from './data/locale';
 import Header from './sections/Header';
 import Hero from './sections/Hero';
 import About from './sections/About';
@@ -10,66 +13,42 @@ import Education from './sections/Education';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 
-function App() {
+function followAnchor(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+  if (!link || link.hash.length < 2) return;
+
+  const target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
+
+  event.preventDefault();
+  if (window.location.hash !== link.hash) window.history.pushState(null, '', link.hash);
+  target.scrollIntoView();
+  const focusTarget = target.querySelector<HTMLElement>('h1, h2, h3') ?? target;
+  focusTarget.focus({ preventScroll: true });
+}
+
+export default function App({ locale }: { locale: Locale }) {
+  const { text } = localize(locale);
   return (
-    <div className="min-h-screen bg-white">
-      <Header />
-      <main>
-        <Hero />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <About />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Value />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Results />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Cases />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Experience />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Skills />
-        
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gray-100" />
-        </div>
-        
-        <Education />
-        <Contact />
+    <div className="resume-page min-h-screen bg-background" onClick={followAnchor}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-background focus:p-3">
+        {text.skip}
+      </a>
+      <Header locale={locale} />
+      <main id="main" tabIndex={-1} className="resume-sections">
+        <Hero locale={locale} />
+        <About locale={locale} />
+        <Value locale={locale} />
+        <Results locale={locale} />
+        <Cases locale={locale} />
+        <Experience locale={locale} />
+        <Skills locale={locale} />
+        <Education locale={locale} />
+        <Contact locale={locale} />
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </div>
   );
 }
-
-export default App;

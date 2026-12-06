@@ -1,180 +1,82 @@
-import { useEffect, useState } from 'react';
 import { ArrowRight, Download, Send } from 'lucide-react';
-import { heroMetrics, heroTags } from '../data/resume';
+import { contactInfo, heroTags, localize, role } from '../data/locale';
+import type { Locale } from '../data/locale';
 
-export default function Hero() {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    setIsLoaded(true);
-  }, []);
+export default function Hero({ locale }: { locale: Locale }) {
+  const { data, text, resumePM, resumeBA } = localize(locale);
 
   return (
-    <section
-      id="profile"
-      className="relative min-h-screen flex items-center bg-white overflow-hidden"
-    >
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: `radial-gradient(circle, #6D5DF6 1px, transparent 1px)`,
-        backgroundSize: '40px 40px'
-      }} />
-
-      <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-          {/* Left content */}
-          <div className="lg:col-span-7 space-y-8">
-            {/* Name */}
-            <div
-              className={`transition-all duration-700 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#6D5DF6]/5 text-[#6D5DF6] text-sm font-medium rounded-full mb-6">
-                <span className="w-1.5 h-1.5 bg-[#6D5DF6] rounded-full animate-pulse" />
-                Open to work
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-[#111827] tracking-tight leading-[0.95]">
-                Даниил
-                <br />
-                Иванов
+    <section id="profile" className="hero-dots flex min-h-screen items-center bg-background">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+        <div className="grid items-start gap-9 lg:grid-cols-12 lg:gap-8">
+          <div className="min-w-0 space-y-5 lg:col-span-7">
+            <div className="space-y-5">
+              <h1 className="text-[clamp(2.6rem,10vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.035em]" tabIndex={-1}>
+                {text.name[0]} <br className="hidden sm:block" />{text.name[1]}
               </h1>
-            </div>
-
-            {/* Role */}
-            <div
-              className={`transition-all duration-700 delay-100 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <p className="text-xl sm:text-2xl lg:text-3xl font-semibold text-[#111827] tracking-tight">
-                Product Manager / Product Owner
-              </p>
-              <p className="text-lg text-[#4B5563] mt-2">
-                с сильной аналитикой, SEO и delivery-бэкграундом
+              <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                {text.availability}
               </p>
             </div>
 
-            {/* Description */}
-            <div
-              className={`transition-all duration-700 delay-200 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed max-w-xl">
-                Запускаю и развиваю цифровые продукты на стыке fintech, healthtech,
-                B2G и SEO. Помогаю командам превращать бизнес-задачи и
-                пользовательские боли в понятный roadmap, backlog, релизы и
-                измеримые результаты.
+            <div className="space-y-2">
+              <p className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl lg:text-3xl">{role}</p>
+              <p className="max-w-xl leading-relaxed text-muted-foreground sm:text-lg">
+                <strong className="font-semibold text-foreground lg:hidden">{data.heroMetrics[0].value} {data.heroMetrics[0].label}. </strong>
+                {text.intro}
               </p>
             </div>
 
-            {/* CTAs */}
-            <div
-              className={`flex flex-wrap gap-3 transition-all duration-700 delay-300 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <a
-                href="./resume-product-manager.docx"
-                download
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#111827] text-white font-medium rounded-2xl hover:bg-[#2d2f36] transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
-              >
-                <Download size={18} />
-                Резюме PM
+            <a href="#case-health-online" className="inline-flex max-w-xl items-baseline gap-2 rounded-md text-sm font-medium leading-relaxed text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary sm:text-base">
+              <span><strong>+35%</strong> {text.proof}</span>
+              <ArrowRight size={15} className="shrink-0 self-center" aria-hidden="true" />
+            </a>
+
+            <div className="flex flex-wrap gap-2.5">
+              <a href={resumePM} download className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-foreground px-3 py-2 text-sm font-medium text-background hover:bg-primary sm:px-4">
+                <Download size={16} aria-hidden="true" />
+                <span>{text.resumePM} <span className="ml-1 text-xs text-white/90">{text.resumeFormat}</span></span>
               </a>
-              <a
-                href="./resume-product-business-analyst.docx"
-                download
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#111827] font-medium rounded-2xl border border-gray-200 hover:border-[#6D5DF6]/30 hover:bg-[#6D5DF6]/5 transition-all duration-200"
-              >
-                <Download size={18} />
-                Резюме BA
+              <a href={resumeBA} download className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm font-medium hover:border-primary hover:text-primary sm:px-4">
+                <Download size={16} aria-hidden="true" />
+                <span>{text.resumeBA} <span className="ml-1 text-xs text-muted-foreground">{text.resumeFormat}</span></span>
               </a>
-              <a
-                href="https://t.me/DaGree"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 text-[#6D5DF6] font-medium rounded-2xl hover:bg-[#6D5DF6]/5 transition-all duration-200"
-              >
-                <Send size={18} />
-                Telegram
-                <ArrowRight size={14} />
+              <a href={contactInfo.telegramLink} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium text-primary hover:bg-primary/10 sm:px-3">
+                <Send size={16} aria-hidden="true" /> Telegram
               </a>
             </div>
 
-            {/* Tags */}
-            <div
-              className={`flex flex-wrap gap-2 transition-all duration-700 delay-400 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
+            <div className="flex flex-wrap gap-2">
               {heroTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1.5 bg-gray-50 text-[#4B5563] text-sm font-medium rounded-lg border border-gray-100"
-                >
-                  {tag}
-                </span>
+                <span key={tag} className="rounded-lg border bg-muted px-2.5 py-1 text-sm text-muted-foreground">{tag}</span>
               ))}
             </div>
           </div>
 
-          {/* Right content — Process flow + Metrics */}
-          <div className="lg:col-span-5 space-y-8">
-            {/* Process flow card */}
-            <div
-              className={`bg-[#F8F9FB] rounded-3xl p-6 sm:p-8 transition-all duration-700 delay-200 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <p className="text-xs font-semibold text-[#4B5563] uppercase tracking-wider mb-5">
-                Продуктовый цикл
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {['Discovery', 'Backlog', 'Release', 'Metrics', 'Growth'].map(
-                  (step, i) => (
-                    <div key={step} className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold ${
-                          i === 0
-                            ? 'bg-[#6D5DF6] text-white'
-                            : i === 4
-                            ? 'bg-[#14B8A6] text-white'
-                            : 'bg-white text-[#111827] border border-gray-200'
-                        }`}
-                      >
-                        {step}
-                      </span>
-                      {i < 4 && (
-                        <ArrowRight
-                          size={14}
-                          className="text-[#4B5563] flex-shrink-0"
-                        />
-                      )}
-                    </div>
-                  )
-                )}
-              </div>
+          <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-6">
+            <div className="rounded-2xl bg-muted p-5 sm:p-6">
+              <p className="mb-4 text-sm font-semibold text-muted-foreground">{text.cycle}</p>
+              <ol className="flex flex-wrap items-center gap-2">
+                {text.steps.map((step, index) => (
+                  <li key={step} className="flex items-center gap-2">
+                    <span className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
+                      index === 0 ? 'border-primary bg-primary text-primary-foreground'
+                        : index === text.steps.length - 1 ? 'border-secondary bg-secondary text-secondary-foreground'
+                          : 'bg-background'
+                    }`}>{step}</span>
+                    {index < text.steps.length - 1 && <ArrowRight size={14} className="text-muted-foreground" aria-hidden="true" />}
+                  </li>
+                ))}
+              </ol>
             </div>
-
-            {/* Metrics grid */}
-            <div
-              className={`grid grid-cols-2 gap-4 transition-all duration-700 delay-400 ${
-                isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              {heroMetrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="bg-white rounded-2xl p-5 border border-gray-100 hover:border-[#6D5DF6]/20 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5"
-                >
-                  <p className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {data.heroMetrics.map((metric) => (
+                <div key={metric.label} className="min-w-0 rounded-2xl border bg-background p-3 sm:p-5">
+                  <p className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
                     {metric.value}
                   </p>
-                  <p className="text-sm text-[#4B5563] mt-1 leading-snug">
-                    {metric.label}
-                  </p>
+                  <p className="mt-1 text-sm leading-snug text-muted-foreground">{metric.label}</p>
                 </div>
               ))}
             </div>

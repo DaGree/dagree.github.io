@@ -1,70 +1,44 @@
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import { results } from '../data/resume';
-import { Users, TrendingUp, Clock, ThumbsDown, MousePointerClick, Timer } from 'lucide-react';
+import { ArrowRight, Users, TrendingUp, Clock, ThumbsDown, MousePointerClick, Timer } from 'lucide-react';
+import { localize } from '../data/locale';
+import type { Locale } from '../data/locale';
 
 const icons = [Users, TrendingUp, Clock, ThumbsDown, MousePointerClick, Timer];
-const accentColors = [
-  'bg-[#6D5DF6]',
-  'bg-[#14B8A6]',
-  'bg-[#6D5DF6]',
-  'bg-[#EF4444]',
-  'bg-[#14B8A6]',
-  'bg-[#6D5DF6]',
+const accents = [
+  'bg-primary text-primary-foreground',
+  'bg-secondary text-secondary-foreground',
+  'bg-primary text-primary-foreground',
+  'bg-destructive text-destructive-foreground',
+  'bg-secondary text-secondary-foreground',
+  'bg-primary text-primary-foreground',
 ];
 
-export default function Results() {
-  const { ref: titleRef, isVisible: titleVisible } = useScrollReveal();
+export default function Results({ locale }: { locale: Locale }) {
+  const { data, text } = localize(locale);
 
   return (
-    <section id="results" className="py-20 md:py-32 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Title */}
-        <div
-          ref={titleRef}
-          className={`mb-14 transition-all duration-500 ${
-            titleVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-          }`}
-        >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#111827] tracking-tight">
-            Результаты, которые можно измерить
-          </h2>
-        </div>
-
-        {/* Results grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {results.map((result, i) => {
-            const Icon = icons[i];
-            const { ref, isVisible } = useScrollReveal();
+    <section id="results" className="bg-background py-16 md:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <h2 className="section-title" tabIndex={-1}>{text.results}</h2>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {data.results.map(({ value, label, description, caseId }, index) => {
+            const Icon = icons[index];
             return (
-              <div
-                key={result.label}
-                ref={ref}
-                className={`group bg-[#F8F9FB] rounded-3xl p-7 hover:bg-white hover:shadow-lg hover:shadow-[#6D5DF6]/5 border border-transparent hover:border-gray-100 transition-all duration-300 hover:-translate-y-1 ${
-                  isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-                }`}
-                style={{ transitionDelay: `${i * 60}ms` }}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div
-                    className={`w-11 h-11 ${accentColors[i]}/10 rounded-2xl flex items-center justify-center`}
-                  >
-                    <Icon
-                      size={22}
-                      className={`${accentColors[i].replace('bg-', 'text-')}`}
-                    />
-                  </div>
-                  <span
-                    className={`text-xs font-bold text-white px-2.5 py-1 rounded-lg ${accentColors[i]}`}
-                  >
-                    {result.value}
-                  </span>
+              <div key={label} className="rounded-2xl bg-muted p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <Icon size={22} className="text-primary" aria-hidden="true" />
+                  <span className={`rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums ${accents[index]}`}>{value}</span>
                 </div>
-                <h3 className="text-base font-bold text-[#111827] mb-2">
-                  {result.label}
-                </h3>
-                <p className="text-sm text-[#4B5563] leading-relaxed">
-                  {result.description}
-                </p>
+                <h3 className="mb-2 text-base font-bold">{label}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+                {caseId && (
+                  <a
+                    href={`#${caseId}`}
+                    aria-label={`${text.caseLink} — ${data.cases.find(({ id }) => id === caseId)?.name}, ${value} ${label}`}
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary"
+                  >
+                    {text.caseLink} <ArrowRight size={14} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             );
           })}
